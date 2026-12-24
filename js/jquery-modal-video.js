@@ -10,8 +10,8 @@
  *
  * custom-event-polyfill:
  *   license: MIT (http://opensource.org/licenses/MIT)
- *   contributors: Frank Panetta, Mikhail Reenko <reenko@yandex.ru>, Joscha Feth <joscha@feth.com>
- *   homepage: https://github.com/krambuhl/custom-event-polyfill#readme
+ *   author: NO AUTHOR!
+ *   contributors: Frank Panetta (http://www.savvi.io), Mikhail Reenko <reenko@yandex.ru>, Joscha Feth <joscha@feth.com> (http://www.feth.com)
  *   version: 0.3.0
  *
  * es6-object-assign:
@@ -234,13 +234,16 @@ var ModalVideo = function () {
     var speed = opt.animationSpeed;
     [].forEach.call(selectors, function (selector) {
       selector.addEventListener('click', function (event) {
+        var videoId = selector.dataset.videoId;
+        var channel = selector.dataset.channel || opt.channel;
+        var videoUrl = selector.dataset.videoUrl || _this.getVideoUrl(opt, channel, videoId);
+        if (!(0, _util.isHttpUrl)(videoUrl)) {
+          return;
+        }
         if (selector.tagName === 'A') {
           event.preventDefault();
         }
-        var videoId = selector.dataset.videoId;
-        var channel = selector.dataset.channel || opt.channel;
         var id = (0, _util.getUniqId)();
-        var videoUrl = selector.dataset.videoUrl || _this.getVideoUrl(opt, channel, videoId);
         var html = _this.getHtml(opt, videoUrl, id);
         (0, _util.append)(body, html);
         var modal = document.getElementById(id);
@@ -337,7 +340,6 @@ var ModalVideo = function () {
       Object.keys(obj).forEach(function (key) {
         url += key + '=' + obj[key] + '&';
       });
-      console.log(url);
       return url.substr(0, url.length - 1);
     }
   }, {
@@ -380,7 +382,7 @@ var ModalVideo = function () {
     value: function getHtml(opt, videoUrl, id) {
       var padding = this.getPadding(opt.ratio);
       var classNames = opt.classNames;
-      return '\n      <div class="' + classNames.modalVideo + '" tabindex="-1" role="dialog" aria-label="' + opt.aria.openMessage + '" id="' + id + '">\n        <div class="' + classNames.modalVideoBody + '">\n          <div class="' + classNames.modalVideoInner + '" id="modal-video-inner-' + id + '">\n            <div class="' + classNames.modalVideoIframeWrap + '" style="padding-bottom:' + padding + '">\n              <button class="' + classNames.modalVideoCloseBtn + ' js-modal-video-dismiss-btn" aria-label="' + opt.aria.dismissBtnMessage + '"></button>\n              <iframe width=\'460\' height=\'230\' src="' + videoUrl + '" frameborder=\'0\' allowfullscreen=' + opt.allowFullScreen + ' tabindex="-1" allow="' + (opt.allowAutoplay ? 'autoplay;' : '') + ' accelerometer; encrypted-media; gyroscope; picture-in-picture" />\n            </div>\n          </div>\n        </div>\n      </div>\n    ';
+      return '\n      <div class="' + classNames.modalVideo + '" tabindex="-1" role="dialog" aria-label="' + opt.aria.openMessage + '" id="' + id + '">\n        <div class="' + classNames.modalVideoBody + '">\n          <div class="' + classNames.modalVideoInner + '" id="modal-video-inner-' + id + '">\n            <div class="' + classNames.modalVideoIframeWrap + '" style="padding-bottom:' + padding + '">\n              <button class="' + classNames.modalVideoCloseBtn + ' js-modal-video-dismiss-btn" aria-label="' + opt.aria.dismissBtnMessage + '"></button>\n              <iframe width=\'460\' height=\'230\' src="' + (0, _util.escapeHtml)(videoUrl) + '" frameborder=\'0\' allowfullscreen=' + opt.allowFullScreen + ' tabindex="-1" allow="' + (opt.allowAutoplay ? 'autoplay;' : '') + ' accelerometer; encrypted-media; gyroscope; picture-in-picture" />\n            </div>\n          </div>\n        </div>\n      </div>\n    ';
     }
   }]);
 
@@ -436,6 +438,17 @@ var triggerEvent = exports.triggerEvent = function triggerEvent(el, eventName, o
     event.initCustomEvent(eventName, false, false, options);
   }
   el.dispatchEvent(event);
+};
+
+var escapeHtml = exports.escapeHtml = function escapeHtml(value) {
+  return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+};
+
+// A relative URL has the protocol of the current page, which is also allowed (e.g. file: during development).
+var isHttpUrl = exports.isHttpUrl = function isHttpUrl(url) {
+  var anchor = document.createElement('a');
+  anchor.href = url;
+  return ['http:', 'https:', window.location.protocol].indexOf(anchor.protocol) !== -1;
 };
 
 },{}]},{},[3]);

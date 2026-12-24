@@ -5,7 +5,9 @@
   "homepage": "http://developer.a-blogcms.jp",
   "main": "lib/index.js",
   "scripts": {
-    "test": "eslint ./src/core/index.js --fix",
+    "test": "npm-run-all test:lint test:unit",
+    "test:lint": "eslint ./src/core/index.js --fix",
+    "test:unit": "mocha --compilers js:babel-register test/*.test.js",
     "build:js": "npm-run-all -p build:lib build:jquery build:global",
     "build:lib": "npm run babel",
     "build:jquery": "browserify ./src/adaptor/jquery.js -t babelify -p licensify -o ./js/jquery-modal-video.js && npm run build:jquery:min",
@@ -40,6 +42,7 @@
     "eslint-plugin-import": "^2.2.0",
     "fs-extra": "^2.1.2",
     "http-server": "^0.12.1",
+    "jsdom": "^16.7.0",
     "licensify": "^3.1.2",
     "mocha": "^3.3.0",
     "nightmare": "^2.8.1",

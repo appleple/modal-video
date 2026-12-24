@@ -34,3 +34,18 @@ export const triggerEvent = (el, eventName, options) => {
   }
   el.dispatchEvent(event);
 }
+
+export const escapeHtml = (value) => {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// A relative URL has the protocol of the current page, which is also allowed (e.g. file: during development).
+export const isHttpUrl = (url) => {
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  return ['http:', 'https:', window.location.protocol].indexOf(anchor.protocol) !== -1;
+}

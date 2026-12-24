@@ -5,7 +5,9 @@ import {
   remove,
   getUniqId,
   addClass,
-  triggerEvent
+  triggerEvent,
+  escapeHtml,
+  isHttpUrl
 } from '../lib/util';
 
 const assign = require('es6-object-assign').assign;
@@ -83,13 +85,16 @@ export default class ModalVideo {
     const speed = opt.animationSpeed;
     [].forEach.call(selectors, (selector) => {
       selector.addEventListener('click', (event) => {
+        const videoId = selector.dataset.videoId;
+        const channel = selector.dataset.channel || opt.channel;
+        const videoUrl = selector.dataset.videoUrl || this.getVideoUrl(opt, channel, videoId);
+        if (!isHttpUrl(videoUrl)) {
+          return;
+        }
         if (selector.tagName === 'A') {
           event.preventDefault();
         }
-        const videoId = selector.dataset.videoId;
-        const channel = selector.dataset.channel || opt.channel;
         const id = getUniqId();
-        const videoUrl = selector.dataset.videoUrl || this.getVideoUrl(opt, channel, videoId);
         const html = this.getHtml(opt, videoUrl, id);
         append(body, html);
         const modal = document.getElementById(id);
@@ -181,7 +186,6 @@ export default class ModalVideo {
       .forEach((key) => {
         url += `${key}=${obj[key]}&`;
       });
-      console.log(url)
     return url.substr(0, url.length - 1);
   }
 
@@ -225,7 +229,7 @@ export default class ModalVideo {
           <div class="${classNames.modalVideoInner}" id="modal-video-inner-${id}">
             <div class="${classNames.modalVideoIframeWrap}" style="padding-bottom:${padding}">
               <button class="${classNames.modalVideoCloseBtn} js-modal-video-dismiss-btn" aria-label="${opt.aria.dismissBtnMessage}"></button>
-              <iframe width='460' height='230' src="${videoUrl}" frameborder='0' allowfullscreen=${opt.allowFullScreen} tabindex="-1" allow="${opt.allowAutoplay ? 'autoplay;' : ''} accelerometer; encrypted-media; gyroscope; picture-in-picture" />
+              <iframe width='460' height='230' src="${escapeHtml(videoUrl)}" frameborder='0' allowfullscreen=${opt.allowFullScreen} tabindex="-1" allow="${opt.allowAutoplay ? 'autoplay;' : ''} accelerometer; encrypted-media; gyroscope; picture-in-picture" />
             </div>
           </div>
         </div>
