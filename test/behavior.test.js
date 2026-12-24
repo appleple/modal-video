@@ -73,6 +73,12 @@ describe('モーダルの開閉', () => {
     window.dispatchEvent(new Event('resize'));
     vi.advanceTimersByTime(10);
     expect(inner.style.maxWidth).toBe('800px');
+    // 大きさが変わらなければ、要素を書き換えない
+    const observer = new MutationObserver(() => {});
+    observer.observe(inner, { attributes: true });
+    window.dispatchEvent(new Event('resize'));
+    vi.advanceTimersByTime(10);
+    expect(observer.takeRecords()).toHaveLength(0);
     window.innerWidth = 400;
     window.dispatchEvent(new Event('resize'));
     vi.advanceTimersByTime(10);
@@ -96,9 +102,62 @@ describe('動画の URL', () => {
   });
 });
 
+describe('対象とオプション', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('セレクターに一致するすべての要素から、それぞれの動画を開ける', () => {
+    setup('<button class="btn" data-video-id="a"></button><button class="btn" data-video-id="b"></button>');
+    document.querySelectorAll('.btn')[1].click();
+    expect(document.querySelectorAll('iframe')).toHaveLength(1);
+    expect(source()).toMatch(/embed\/b\?/);
+  });
+
+  it('data-channel を、オプションの channel より優先する', () => {
+    setup('<button class="btn" data-channel="vimeo" data-video-id="1"></button>', { channel: 'youtube' }).click();
+    expect(source()).toMatch(/^\/\/player\.vimeo\.com\/video\/1\?/);
+  });
+
+  it('対応していない channel なら、動画の URL を空にする', () => {
+    setup('<button class="btn" data-video-id="1"></button>', { channel: 'unknown' }).click();
+    expect(source()).toBe('');
+  });
+
+  it('クラス名・読み上げの文言・比率を変えられる', () => {
+    const classNames = {
+      modalVideo: 'm',
+      modalVideoClose: 'm-close',
+      modalVideoBody: 'm-body',
+      modalVideoInner: 'm-inner',
+      modalVideoIframeWrap: 'm-wrap',
+      modalVideoCloseBtn: 'm-btn'
+    };
+    const aria = { openMessage: '動画を開きました', dismissBtnMessage: '閉じる' };
+    setup('<button class="btn" data-video-id="1"></button>', { classNames, aria, ratio: '4:3' }).click();
+    const button = document.querySelector('.m > .m-body > .m-inner > .m-wrap > .m-btn');
+    expect(button.getAttribute('aria-label')).toBe('閉じる');
+    expect(modal().getAttribute('aria-label')).toBe('動画を開きました');
+    expect(document.querySelector('.m-wrap').style.paddingBottom).toBe('75%');
+    modal().click();
+    expect(modal().className).toBe('m m-close');
+  });
+
+  it.each([
+    [undefined, 'true', true],
+    [{ allowFullScreen: false, allowAutoplay: false }, 'false', false]
+  ])('全画面と自動再生の許可: %j', (options, fullScreen, autoplay) => {
+    setup('<button class="btn" data-video-id="1"></button>', options).click();
+    const iframe = document.querySelector('iframe');
+    expect(iframe.getAttribute('allowfullscreen')).toBe(fullScreen);
+    expect(iframe.getAttribute('allow').includes('autoplay')).toBe(autoplay);
+  });
+});
+
 describe('jQuery プラグイン', () => {
   afterEach(() => {
     delete window.jQuery;
+    delete window.$;
     delete window.define;
     vi.resetModules();
     document.body.innerHTML = '';
@@ -112,6 +171,19 @@ describe('jQuery プラグイン', () => {
     expect(button.modalVideo({ allowAutoplay: false })).toBe(button);
     button[0].click();
     expect(modal()).not.toBeNull();
+  });
+
+  it('$ だけがあるページでも登録する', async () => {
+    window.$ = Object.assign(() => {}, { fn: {} });
+    await import('../src/adaptor/jquery.js');
+    expect(window.$.fn.modalVideo).toBeTypeOf('function');
+  });
+
+  it('jQuery が無いページで読み込んでも、例外を投げない', async () => {
+    const { default: applyJQuery } = await import('../src/adaptor/jquery.js');
+    const jQuery = { fn: {} };
+    applyJQuery(jQuery);
+    expect(jQuery.fn.modalVideo).toBeTypeOf('function');
   });
 
   it('AMD では jquery への依存を宣言する', async () => {

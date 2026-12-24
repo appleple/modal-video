@@ -311,7 +311,7 @@ About Vimeo options, please refer to https://developer.vimeo.com/apis/oembed
 ```sh
 npm ci
 npm run dev        # ビルドの watch と examples/index.html の配信
-npm test           # Lint + テスト（カバレッジ 90% 未満で失敗）
+npm test           # Lint + テスト（カバレッジ 100% 未満で失敗）
 npm run build      # lib/ (CJS/ESM)・js/ (ブラウザ向け)・css/ を生成
 ```
 
