@@ -1,17 +1,10 @@
-const assert = require('assert');
-const { JSDOM } = require('jsdom');
-
-const dom = new JSDOM('<!DOCTYPE html><body></body>', { url: 'https://example.com/page/' });
-global.window = dom.window;
-global.document = dom.window.document;
-global.CustomEvent = dom.window.CustomEvent;
-
-const ModalVideo = require('../src/index');
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import ModalVideo from '../src/index.js';
 
 /** ボタンを押してモーダルを開き、iframe の src を返す（開かなかったときは null） */
 const open = (attributes, options) => {
   const button = document.createElement('button');
-  Object.keys(attributes).forEach(name => button.setAttribute(name, attributes[name]));
+  Object.keys(attributes).forEach((name) => button.setAttribute(name, attributes[name]));
   document.body.appendChild(button);
   new ModalVideo([button], options);
   button.click();
@@ -26,20 +19,20 @@ describe('ModalVideo', () => {
 
   describe('動画の ID・URL を指定して開ける', () => {
     it('YouTube', () => {
-      assert(/^\/\/www\.youtube\.com\/embed\/abc_-123\?autoplay=1&cc_load_policy=1&/.test(open({ 'data-video-id': 'abc_-123' })));
+      expect(open({ 'data-video-id': 'abc_-123' })).toMatch(/^\/\/www\.youtube\.com\/embed\/abc_-123\?autoplay=1&cc_load_policy=1&/);
     });
 
     it('Vimeo', () => {
-      assert(/^\/\/player\.vimeo\.com\/video\/202177974\?/.test(open({ 'data-video-id': '202177974', 'data-channel': 'vimeo' })));
+      expect(open({ 'data-video-id': '202177974', 'data-channel': 'vimeo' })).toMatch(/^\/\/player\.vimeo\.com\/video\/202177974\?/);
     });
 
     ['https://example.com/v?a=1&b=2', '/media/movie.mp4', 'movie.mp4', '//example.com/movie.mp4'].forEach((url) => {
       it(`data-video-url: ${url}`, () => {
-        assert.strictEqual(open({ 'data-video-url': url }), url);
+        expect(open({ 'data-video-url': url })).toBe(url);
       });
 
       it(`url オプション: ${url}`, () => {
-        assert.strictEqual(open({}, { channel: 'custom', url }), url);
+        expect(open({}, { channel: 'custom', url })).toBe(url);
       });
     });
   });
@@ -49,25 +42,25 @@ describe('ModalVideo', () => {
       { 'data-video-id': 'x"></iframe><i id="added"></i>' },
       { 'data-video-url': 'https://example.com/"></iframe><i id="added"></i>' },
       { 'data-video-id': 'x" title="added' },
-      { 'data-video-url': 'https://example.com/" title="added' },
+      { 'data-video-url': 'https://example.com/" title="added' }
     ].forEach((attributes) => {
       it(JSON.stringify(attributes), () => {
-        assert(open(attributes));
-        assert.strictEqual(document.querySelector('#added'), null);
-        assert.strictEqual(document.querySelector('iframe').hasAttribute('title'), false);
+        expect(open(attributes)).toBeTruthy();
+        expect(document.querySelector('#added')).toBe(null);
+        expect(document.querySelector('iframe').hasAttribute('title')).toBe(false);
       });
     });
 
     it('文字参照の形の値は、復号せずにそのまま使う', () => {
       const url = 'https://example.com/?a=1&amp;b=2';
-      assert.strictEqual(open({ 'data-video-url': url }), url);
+      expect(open({ 'data-video-url': url })).toBe(url);
     });
   });
 
   describe('http(s) 以外の URL は開かない', () => {
     ['javascript:void(0)', ' java\nscript:void(0)', 'data:text/html,test', 'http://['].forEach((url) => {
       it(JSON.stringify(url), () => {
-        assert.strictEqual(open({ 'data-video-url': url }), null);
+        expect(open({ 'data-video-url': url })).toBe(null);
       });
     });
   });
@@ -79,18 +72,13 @@ describe('ModalVideo', () => {
     new ModalVideo([button]);
     button.setAttribute('data-video-url', 'https://example.com/2?a=1&b=2');
     button.click();
-    assert.strictEqual(document.querySelector('iframe').getAttribute('src'), 'https://example.com/2?a=1&b=2');
+    expect(document.querySelector('iframe').getAttribute('src')).toBe('https://example.com/2?a=1&b=2');
   });
 
   it('コンソールへ何も出力しない', () => {
-    const original = console.log;
-    const logs = [];
-    console.log = (...args) => logs.push(args);
-    try {
-      open({ 'data-video-id': 'abc' });
-    } finally {
-      console.log = original;
-    }
-    assert.deepStrictEqual(logs, []);
+    const log = vi.spyOn(console, 'log');
+    open({ 'data-video-id': 'abc' });
+    expect(log).not.toHaveBeenCalled();
+    log.mockRestore();
   });
 });

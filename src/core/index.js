@@ -1,5 +1,3 @@
-import 'custom-event-polyfill';
-
 import {
   append,
   remove,
@@ -8,9 +6,7 @@ import {
   triggerEvent,
   escapeHtml,
   isHttpUrl
-} from '../lib/util';
-
-const assign = require('es6-object-assign').assign;
+} from '../lib/util.js';
 
 const defaults = {
   channel: 'youtube',
@@ -76,9 +72,8 @@ const defaults = {
 };
 
 export default class ModalVideo {
-
   constructor(ele, option) {
-    const opt = assign({}, defaults, option);
+    const opt = Object.assign({}, defaults, option);
     const selectors = typeof ele === 'string' ? document.querySelectorAll(ele) : ele;
     const body = document.querySelector('body');
     const classNames = opt.classNames;
