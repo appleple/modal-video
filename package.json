@@ -1,62 +1,58 @@
 {
   "name": "modal-video",
   "version": "2.4.8",
-  "description": "modal-video",
-  "homepage": "http://developer.a-blogcms.jp",
-  "main": "lib/index.js",
-  "scripts": {
-    "test": "eslint ./src/core/index.js --fix",
-    "build:js": "npm-run-all -p build:lib build:jquery build:global",
-    "build:lib": "npm run babel",
-    "build:jquery": "browserify ./src/adaptor/jquery.js -t babelify -p licensify -o ./js/jquery-modal-video.js && npm run build:jquery:min",
-    "build:global": "browserify ./src/index.js -t babelify -p licensify --standalone ModalVideo -o ./js/modal-video.js && npm run build:global:min",
-    "build:jquery:min": "uglifyjs ./js/jquery-modal-video.js -m -c --comments -o ./js/jquery-modal-video.min.js",
-    "build:global:min": "uglifyjs ./js/modal-video.js -m -c --comments -o ./js/modal-video.min.js",
-    "build:sass": "npm-run-all -p sass sass:min",
-    "babel": "babel src --out-dir lib",
-    "sass": "node-sass ./scss/modal-video.scss ./css/modal-video.css --output-style expanded",
-    "sass:min": "node-sass ./scss/modal-video.scss ./css/modal-video.min.css --output-style compressed",
-    "watch:js": "onchange \"src/\" -- npm run build:js",
-    "watch:sass": "onchange \"scss\" -- npm run build:sass",
-    "sync": "browser-sync start --server './' --files './js/*.js' './css/*.css' --startPath '/test/index.html'",
-    "start": "npm-run-all -p watch:js watch:sass sync",
-    "deploy": "np --no-cleanup"
-  },
   "author": "appleple",
-  "license": "appleple",
-  "devDependencies": {
-    "babel-cli": "^6.18.0",
-    "babel-plugin-add-module-exports": "^0.2.1",
-    "babel-plugin-transform-es2015-for-of": "^6.23.0",
-    "babel-plugin-transform-html-import-to-string": "^0.0.1",
-    "babel-plugin-transform-runtime": "^6.23.0",
-    "babel-preset-es2015": "^6.18.0",
-    "babelify": "^7.3.0",
-    "browser-sync": "^2.26.7",
-    "browserify": "^13.1.1",
-    "co": "^4.6.0",
-    "eslint": "^3.15.0",
-    "eslint-config-airbnb": "^14.1.0",
-    "eslint-plugin-import": "^2.2.0",
-    "fs-extra": "^2.1.2",
-    "http-server": "^0.12.1",
-    "licensify": "^3.1.2",
-    "mocha": "^3.3.0",
-    "nightmare": "^2.8.1",
-    "node-cmd": "^2.0.0",
-    "node-sass": "^4.13.1",
-    "nodemon": "^1.11.0",
-    "np": "^2.16.0",
-    "npm-run-all": "^4.0.2",
-    "onchange": "^3.2.1",
-    "power-assert": "^1.4.2",
-    "uglify-js": "^2.8.22",
-    "watchify": "^3.11.1"
+  "description": "modal-video",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/appleple/modal-video.git"
   },
-  "dependencies": {
-    "babel-preset-flow": "^6.23.0",
-    "custom-event-polyfill": "^0.3.0",
-    "es6-object-assign": "^1.1.0",
-    "es6-promise-polyfill": "^1.2.0"
+  "bugs": {
+    "url": "https://github.com/appleple/modal-video/issues"
+  },
+  "homepage": "https://github.com/appleple/modal-video#readme",
+  "main": "./lib/index.js",
+  "module": "./lib/index.mjs",
+  "files": [
+    "lib",
+    "js",
+    "css",
+    "scss"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "npm run lint && npm run test:ci",
+    "test:ci": "vitest run --coverage",
+    "test:watch": "vitest",
+    "lint": "eslint . --fix",
+    "lint:check": "eslint .",
+    "build": "npm run build:js && npm run build:css",
+    "build:js": "tsup",
+    "build:css": "sass --no-source-map scss/modal-video.scss css/modal-video.css && sass --no-source-map --style=compressed scss/modal-video.scss css/modal-video.min.css",
+    "watch": "tsup --watch",
+    "serve": "vite",
+    "dev": "npm run build:css && concurrently \"npm:watch\" \"npm:serve\"",
+    "prepack": "npm run lint:check && npm run test:ci && npm run build",
+    "release:patch": "npm version patch && git push --follow-tags",
+    "release:minor": "npm version minor && git push --follow-tags",
+    "release:major": "npm version major && git push --follow-tags"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@stylistic/eslint-plugin": "^6.1.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "jquery": "^4.1.0",
+    "jsdom": "^31.3.0",
+    "sass": "^1.109.0",
+    "tsup": "^9.0.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
   }
 }

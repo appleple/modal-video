@@ -1,16 +1,11 @@
-'use strict';
-
-const ModalVideo = require('../index');
+import ModalVideo from '../index.js';
 
 const applyJQuery = (jQuery) => {
-  jQuery.fn.modalVideo = function(settings) {
-    if (typeof settings === 'strings'){
-    } else {
-      new ModalVideo(this, settings);
-    }
+  jQuery.fn.modalVideo = function (settings) {
+    new ModalVideo(this, settings);
     return this;
-  }
-}
+  };
+};
 
 if (typeof define === 'function' && define.amd) {
   define(['jquery'], applyJQuery);
@@ -21,4 +16,4 @@ if (typeof define === 'function' && define.amd) {
   }
 }
 
-module.exports = applyJQuery;
+export default applyJQuery;

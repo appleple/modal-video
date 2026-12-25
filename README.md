@@ -10,7 +10,7 @@ Modal Video Library
 
 ## Installation
 - [npm](https://www.npmjs.com/package/modal-video)
-- [standalone](https://raw.githubusercontent.com/appleple/modal-video/master/js/modal-video.js)
+- [standalone](https://unpkg.com/modal-video@latest/js/modal-video.js)
 
 via npm
 ```shell
@@ -303,3 +303,23 @@ About Vimeo options, please refer to https://developer.vimeo.com/apis/oembed
 
 1. Enable JS API. Turn `enablejsapi` property to `1`.
 2. Load YouTube Iframe API. Add `<script src="https://www.youtube.com/iframe_api"></script>` in HTML file.
+
+## Development
+
+`lib/`・`js/`・`css/` はビルド成果物のため Git では管理せず、`npm publish` 時（`prepack`）に生成します。
+
+```sh
+npm ci
+npm run dev        # ビルドの watch と examples/index.html の配信
+npm test           # Lint + テスト（カバレッジ 100% 未満で失敗）
+npm run build      # lib/ (CJS/ESM)・js/ (ブラウザ向け)・css/ を生成
+```
+
+### Release
+
+```sh
+npm run release:patch   # minor / major も同様
+```
+
+`v*.*.*` タグを push すると、GitHub Actions が npm の Trusted Publishing (OIDC) で公開します。
+事前に npmjs.com 側で、このリポジトリの `publish.yml` を Trusted Publisher として登録してください。
